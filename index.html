@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مسار الألمانية | A1 - B1</title>
+    <meta name="theme-color" content="#0284c7">
+    <!-- Embedded PWA Manifest (Data URL) -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icon-192.png">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                        german: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                        },
+                        der: '#2563eb', // Blue for masculine
+                        die: '#e11d48', // Rose/Red for feminine
+                        das: '#059669', // Emerald/Green for neuter
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Google Fonts: Cairo (Arabic) & Inter (German) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            height: 100dvh;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .de-text {
+            font-family: 'Inter', sans-serif;
+            direction: ltr;
+            unicode-bidi: isolate;
+        }
+        /* 3D Flashcard Flip */
+        .perspective-1000 { perspective: 1000px; }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        /* Custom Scrollbar for Desktop UI */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        /* Interactive Reading Words */
+        .vocab-word {
+            border-bottom: 1.5px dashed #0ea5e9;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .vocab-word:hover {
+            background-color: rgba(14, 165, 233, 0.15);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="w-full bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 flex flex-col select-none sm:select-auto transition-colors duration-200">
+
+    <!-- Desktop Window Top Bar -->
+    <header class="h-14 shrink-0 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 flex items-center justify-between z-30">
+        <!-- Brand & Mobile Menu -->
+        <div class="flex items-center gap-3">
+            <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="menu" class="w-5 h-5"></i>
+            </button>
+            <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchView('dashboard')">
+                <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 via-rose-500 to-slate-900 flex items-center justify-center text-white font-bold text-xs shadow-sm">
+                    DE
+                </div>
+                <div class="leading-tight">
+                    <h1 class="font-extrabold text-sm sm:text-base flex items-center gap-2">
+                        مسار الألمانية
+                    </h1>
+                    <p class="hidden sm:block text-[10px] text-slate-500 dark:text-slate-400 font-medium">الإصدار الشامل A1 - B1</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audio Controls, Stats & Theme -->
+        <div class="flex items-center gap-1 sm:gap-3">
+            <!-- Smart Audio Settings Button -->
+            <button onclick="openAudioModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/50 border border-indigo-200 dark:border-indigo-800 text-xs font-bold transition" title="إعدادات الصوت واختباره">
+                <i data-lucide="volume-2" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">إعدادات الصوت / اختبار</span>
+                <span id="audio-status-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            </button>
+
+            <!-- Install PWA / Desktop Button -->
+            <button id="install-pwa-btn" onclick="handleInstallClick()" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 border border-emerald-200 dark:border-emerald-800 text-xs font-bold transition">
+                <i data-lucide="monitor-down" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">تثبيت كتطبيق</span>
+            </button>
+
+            <!-- Streak & XP -->
+            <div class="flex items-center gap-1 bg-amber-50 dark:bg-amber-900/30 text-amber-700 dark:text-amber-300 px-2.5 py-1 rounded-lg text-xs font-bold border border-amber-200 dark:border-amber-800">
+                <i data-lucide="flame" class="w-3.5 h-3.5 fill-amber-500 text-amber-500"></i>
+                <span id="header-streak">1</span><span class="hidden sm:inline">يوم</span>
+            </div>
+            <div class="flex items-center gap-1 bg-sky-50 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 px-2.5 py-1 rounded-lg text-xs font-bold border border-sky-200 dark:border-sky-800">
+                <i data-lucide="zap" class="w-3.5 h-3.5 fill-sky-500 text-sky-500"></i>
+                <span id="header-xp">0</span> XP
+            </div>
+
+            <!-- Theme Toggle -->
+            <button id="theme-toggle" class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition" aria-label="تبديل المظهر">
+                <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+            </button>
+        </div>
+    </header>
+
+    <!-- Desktop Main Workspace (100vh minus header) -->
+    <div class="flex-1 flex overflow-hidden relative">
+        <!-- Fixed Sidebar Navigation -->
+        <aside id="sidebar" class="fixed inset-y-0 right-0 z-40 w-64 bg-white dark:bg-slate-900 border-l border-slate-200 dark:border-slate-800 transform translate-x-full md:translate-x-0 md:static flex flex-col justify-between p-4 transition-transform duration-200 pt-16 md:pt-4 overflow-y-auto shrink-0">
+            <button id="close-sidebar-btn" class="md:hidden absolute top-3 left-3 p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="space-y-5">
+                <!-- Dashboard -->
+                <button onclick="switchView('dashboard')" id="nav-dashboard" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-sm transition-all bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                    <span>لوحة التقدم</span>
+                </button>
+
+                <button onclick="switchView('practice')" id="nav-practice" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-sm text-slate-600 dark:text-slate-300"><i data-lucide="brain" class="w-4 h-4"></i><span>تمارين ذكية</span></button>
+                <button onclick="switchView('dictionary')" id="nav-dictionary" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl font-bold text-sm text-slate-600 dark:text-slate-300"><i data-lucide="search" class="w-4 h-4"></i><span>القاموس والنسخ</span></button>
+                <!-- Level Switcher -->
+                <div>
+                    <p class="px-2 text-[11px] font-bold text-slate-400 mb-2">المستوى الدراسي</p>
+                    <div class="grid grid-cols-3 gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+                        <button onclick="setLevel('A1')" id="lvl-btn-A1" class="py-1.5 rounded-lg text-xs font-bold transition-all bg-white dark:bg-slate-700 shadow-sm text-brand-600 dark:text-brand-400">A1</button>
+                        <button onclick="setLevel('A2')" id="lvl-btn-A2" class="py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">A2</button>
+                        <button onclick="setLevel('B1')" id="lvl-btn-B1" class="py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">B1</button>
+                    </div>
+                    <p id="current-level-desc" class="px-1 mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 text-center">مبتدئ: الأساسيات اليومية</p>
+                </div>
+
+                <!-- 6 Skills Navigation -->
+                <div>
+                    <p class="px-2 text-[11px] font-bold text-slate-400 mb-2">المهارات الست</p>
+                    <nav class="space-y-1">
+                        <button onclick="switchView('vocab')" id="nav-vocab" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <div class="flex items-center gap-2.5"><i data-lucide="layers" class="w-4 h-4 text-emerald-500"></i><span>المفردات</span></div>
+                            <span class="de-text text-[10px] font-bold text-slate-400">Wortschatz</span>
+                        </button>
+                        <button onclick="switchView('grammar')" id="nav-grammar" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <div class="flex items-center gap-2.5"><i data-lucide="book-open" class="w-4 h-4 text-indigo-500"></i><span>القواعد</span></div>
+                            <span class="de-text text-[10px] font-bold text-slate-400">Grammatik</span>
+                        </button>
+                        <button onclick="switchView('listening')" id="nav-listening" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <div class="flex items-center gap-2.5"><i data-lucide="headphones" class="w-4 h-4 text-amber-500"></i><span>الاستماع</span></div>
+                            <span class="de-text text-[10px] font-bold text-slate-400">Hören</span>
+                        </button>
+                        <button onclick="switchView('reading')" id="nav-reading" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <div class="flex items-center gap-2.5"><i data-lucide="file-text" class="w-4 h-4 text-sky-500"></i><span>القراءة</span></div>
+                            <span class="de-text text-[10px] font-bold text-slate-400">Lesen</span>
+                        </button>
+                        <button onclick="switchView('speaking')" id="nav-speaking" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <div class="flex items-center gap-2.5"><i data-lucide="mic" class="w-4 h-4 text-rose-500"></i><span>التحدث</span></div>
+                            <span class="de-text text-[10px] font-bold text-slate-400">Sprechen</span>
+                        </button>
+                        <button onclick="switchView('writing')" id="nav-writing" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl font-semibold text-sm text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <div class="flex items-center gap-2.5"><i data-lucide="pen-tool" class="w-4 h-4 text-purple-500"></i><span>الكتابة</span></div>
+                            <span class="de-text text-[10px] font-bold text-slate-400">Schreiben</span>
+                        </button>
+                    </nav>
+                </div>
+            </div>
+
+            <!-- Sidebar Footer: Color Legend & Audio Engine Indicator -->
+            <div class="space-y-3 mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
+                <div class="bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700/50">
+                    <p class="text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1.5">دليل ألوان الأدوات:</p>
+                    <div class="flex items-center justify-between text-[11px] font-bold de-text">
+                        <span class="text-der bg-blue-50 dark:bg-blue-900/30 px-1.5 py-0.5 rounded">der</span>
+                        <span class="text-die bg-rose-50 dark:bg-rose-900/30 px-1.5 py-0.5 rounded">die</span>
+                        <span class="text-das bg-emerald-50 dark:bg-emerald-900/30 px-1.5 py-0.5 rounded">das</span>
+                    </div>
+                </div>
+                <button onclick="openAudioModal()" class="w-full text-right bg-slate-50 dark:bg-slate-800/60 hover:bg-slate-100 dark:hover:bg-slate-800 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700/50 transition">
+                    <p class="text-[10px] font-bold text-slate-400 mb-0.5">محرك الصوت النشط:</p>
+                    <p id="sidebar-audio-engine" class="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 truncate">جاري الفحص...</p>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Mobile Overlay -->
+        <div id="sidebar-overlay" class="fixed inset-0 bg-slate-900/50 z-30 hidden md:hidden backdrop-blur-sm"></div>
+
+        <!-- Scrollable Main Workspace Content -->
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 bg-slate-50 dark:bg-slate-950">
+            <div id="content-area" class="max-w-4xl mx-auto pb-12"></div>
+        </main>
+    </div>
+
+    <!-- Smart Audio Settings & Test Modal -->
+    <div id="audio-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white dark:bg-slate-900 w-full max-w-lg rounded-3xl border border-slate-200 dark:border-slate-700 shadow-2xl overflow-hidden animate-fade-in">
+            <div class="flex items-center justify-between p-5 border-b border-slate-100 dark:border-slate-800">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                        <i data-lucide="sliders-horizontal" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base">إعدادات المحرك الصوتي الذكي</h3>
+                        <p class="text-xs text-slate-500">اختر الصوت الألماني أو المحرك الاحتياطي</p>
+                    </div>
+                </div>
+                <button onclick="closeAudioModal()" class="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-5 space-y-5 max-h-[70vh] overflow-y-auto">
+                <!-- Engine Mode Selection -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">وضع المحرك الصوتي:</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <button onclick="setAudioMode('auto')" id="mode-btn-auto" class="p-3 rounded-xl border text-right transition">
+                            <div class="font-bold text-sm">ذكي تلقائي (مستحسن)</div>
+                            <div class="text-[11px] text-slate-500">صوت الجهاز، ثم الاحتياطي تلقائياً</div>
+                        </button>
+                        <button onclick="setAudioMode('fallback')" id="mode-btn-fallback" class="p-3 rounded-xl border text-right transition">
+                            <div class="font-bold text-sm">صوت Google TTS عبر الإنترنت</div>
+                            <div class="text-[11px] text-slate-500">يعمل حتى لو غاب الصوت من جهازك</div>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Available System Voices List -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-2">الأصوات المتاحة على جهازك:</label>
+                    <select id="voice-select" onchange="saveAudioPrefs()" class="w-full p-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-medium outline-none focus:ring-2 focus:ring-indigo-500">
+                        <option value="">جاري البحث عن الأصوات...</option>
+                    </select>
+                    <p id="voices-hint" class="text-[11px] text-slate-500 mt-1.5"></p>
+                </div>
+
+                <!-- Speed Slider -->
+                <div>
+                    <div class="flex justify-between text-xs font-bold mb-1.5">
+                        <span class="text-slate-500 dark:text-slate-400">سرعة النطق العادي:</span>
+                        <span id="rate-value" class="text-indigo-600 dark:text-indigo-400">1.0x</span>
+                    </div>
+                    <input type="range" id="rate-slider" min="0.5" max="1.2" step="0.1" value="1.0" oninput="document.getElementById('rate-value').textContent = this.value + 'x'; saveAudioPrefs();" class="w-full accent-indigo-600">
+                </div>
+
+                <!-- Test Buttons -->
+                <div class="flex flex-wrap gap-2 pt-2">
+                    <button onclick="speakGerman('Guten Tag! Herzlich willkommen beim Deutschlernen.', audioPrefs.rate)" class="flex-1 flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition">
+                        <i data-lucide="play" class="w-4 h-4"></i> اختبار الصوت العادي
+                    </button>
+                    <button onclick="speakGerman('Guten Tag! Herzlich willkommen beim Deutschlernen.', 0.6)" class="flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 font-bold text-sm transition">
+                        <i data-lucide="turtle" class="w-4 h-4"></i> بطيء (0.6x)
+                    </button>
+                </div>
+
+                </div>
+        </div>
+    </div>
+
+    <!-- Hidden HTML5 Audio Element for Google TTS Fallback -->
+    <audio id="fallback-audio" class="hidden" referrerpolicy="no-referrer"></audio>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2.5 font-semibold text-sm border border-slate-700 dark:border-slate-200">
+        <i id="toast-icon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toast-msg">تم!</span>
+    </div>
+
+    <script src="data.js"></script>
+    <!-- JavaScript Application & Smart Audio Engine -->
+    <script>
+        // ============================================================
+        // 1. PWA MANIFEST (EMBEDDED AS DATA URL FOR DESKTOP INSTALL)
+        // ============================================================
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+        let deferredPrompt = null;
+        window.addEventListener('appinstalled', () => document.getElementById('install-pwa-btn').remove());
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            const btn = document.getElementById('install-pwa-btn');
+            if (btn) btn.classList.remove('hidden');
+        });
+
+        function handleInstallClick() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then(() => { deferredPrompt = null; });
+            } else {
+                showToast('من قائمة Chrome ⋮ اختر «إضافة إلى الشاشة الرئيسية»', 'info');
+            }
+        }
+
+        // ============================================================
+        // 2. WEB AUDIO API SOUND EFFECTS (CORRECT / WRONG)
+        // ============================================================
+        let audioCtx = null;
+        function playSFX(type) {
+            try {
+                if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                const now = audioCtx.currentTime;
+                if (type === 'correct') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(523.25, now); // C5
+                    osc.frequency.setValueAtTime(659.25, now + 0.1); // E5
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.35);
+                    osc.start(now);
+                    osc.stop(now + 0.35);
+                } else {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(170, now + 0.25);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                }
+            } catch (e) { /* Ignore audio context errors */ }
+        }
+
+        // ============================================================
+        // 3. SMART AUDIO ENGINE (WEB SPEECH + GOOGLE TTS FALLBACK)
+        // ============================================================
+        let audioPrefs = {
+            mode: 'auto', // 'auto' | 'fallback'
+            voiceURI: '',
+            rate: 1.0
+        };
+        let availableVoices = [];
+
+        function loadAudioPrefs() {
+            const saved = localStorage.getItem('deutsch_audio_prefs');
+            if (saved) {
+                try { audioPrefs = { ...audioPrefs, ...JSON.parse(saved) }; } catch (e) {}
+            }
+            const slider = document.getElementById('rate-slider');
+            if (slider) {
+                slider.value = audioPrefs.rate;
+                document.getElementById('rate-value').textContent = audioPrefs.rate + 'x';
+            }
+            updateAudioModeUI();
+        }
+
+        function saveAudioPrefs() {
+            const sel = document.getElementById('voice-select');
+            if (sel && sel.value) audioPrefs.voiceURI = sel.value;
+            const slider = document.getElementById('rate-slider');
+            if (slider) audioPrefs.rate = parseFloat(slider.value);
+            localStorage.setItem('deutsch_audio_prefs', JSON.stringify(audioPrefs));
+            updateAudioEngineLabel();
+        }
+
+        function setAudioMode(mode) {
+            audioPrefs.mode = mode;
+            localStorage.setItem('deutsch_audio_prefs', JSON.stringify(audioPrefs));
+            updateAudioModeUI();
+            updateAudioEngineLabel();
+        }
+
+        function updateAudioModeUI() {
+            const autoBtn = document.getElementById('mode-btn-auto');
+            const fbBtn = document.getElementById('mode-btn-fallback');
+            if (!autoBtn || !fbBtn) return;
+            const activeClass = 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300';
+            const idleClass = 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800';
+            autoBtn.className = `p-3 rounded-xl border text-right transition ${audioPrefs.mode === 'auto' ? activeClass : idleClass}`;
+            fbBtn.className = `p-3 rounded-xl border text-right transition ${audioPrefs.mode === 'fallback' ? activeClass : idleClass}`;
+        }
+
+        function populateVoices() {
+            if (!('speechSynthesis' in window)) return;
+            availableVoices = window.speechSynthesis.getVoices();
+            const sel = document.getElementById('voice-select');
+            const hint = document.getElementById('voices-hint');
+            if (!sel) return;
+
+            const germanVoices = availableVoices.filter(v => v.lang.toLowerCase().startsWith('de'));
+            sel.innerHTML = '';
+
+            if (availableVoices.length === 0) {
+                sel.innerHTML = '<option value="">لا توجد أصوات مثبتة - سيتم استخدام Google TTS تلقائياً</option>';
+                hint.textContent = 'متصفحك لم يبلغ عن أي أصوات محلية. لا تقلق، المحرك الاحتياطي يعمل الآن!';
+            } else {
+                // Put German voices first
+                const sorted = [...germanVoices, ...availableVoices.filter(v => !v.lang.toLowerCase().startsWith('de'))];
+                sorted.forEach(v => {
+                    const opt = document.createElement('option');
+                    opt.value = v.voiceURI;
+                    const isDe = v.lang.toLowerCase().startsWith('de');
+                    opt.textContent = `${isDe ? '🇩🇪 ' : ''}${v.name} (${v.lang})`;
+                    sel.appendChild(opt);
+                });
+
+                // Auto-select saved or first German voice
+                if (audioPrefs.voiceURI && sorted.some(v => v.voiceURI === audioPrefs.voiceURI)) {
+                    sel.value = audioPrefs.voiceURI;
+                } else if (germanVoices.length > 0) {
+                    sel.value = germanVoices[0].voiceURI;
+                    audioPrefs.voiceURI = germanVoices[0].voiceURI;
+                }
+
+                hint.textContent = germanVoices.length > 0
+                    ? `تم العثور على ${germanVoices.length} صوت ألماني على جهازك.`
+                    : '⚠️ لا يوجد صوت ألماني على جهازك؛ سيستخدم التطبيق صوت Google TTS الاحتياطي تلقائياً.';
+            }
+            updateAudioEngineLabel();
+        }
+
+        function updateAudioEngineLabel() {
+            const label = document.getElementById('sidebar-audio-engine');
+            const dot = document.getElementById('audio-status-dot');
+            if (!label) return;
+            const hasGermanVoice = availableVoices.some(v => v.lang.toLowerCase().startsWith('de'));
+            if (audioPrefs.mode === 'fallback' || !hasGermanVoice) {
+                label.textContent = 'Google TTS (احتياطي عبر الإنترنت)';
+                label.className = 'text-[11px] font-bold text-amber-600 dark:text-amber-400 truncate';
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+            } else {
+                const chosen = availableVoices.find(v => v.voiceURI === audioPrefs.voiceURI) || availableVoices.find(v => v.lang.toLowerCase().startsWith('de'));
+                label.textContent = chosen ? chosen.name : 'صوت الجهاز (Web Speech)';
+                label.className = 'text-[11px] font-bold text-emerald-600 dark:text-emerald-400 truncate';
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+            }
+        }
+
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = populateVoices;
+        }
+
+        function speakWithFallback(text, rate = 1.0) {
+            const audioEl = document.getElementById('fallback-audio');
+            // Google Translate TTS unofficial stream (works in browsers without German voice packs)
+            const ttsUrl = `https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=de&client=tw-ob&q=${encodeURIComponent(text)}`;
+            audioEl.src = ttsUrl;
+            audioEl.defaultPlaybackRate = audioEl.playbackRate = Math.max(0.5, Math.min(1.5, rate));
+            audioEl.play().catch(() => {
+                showToast('تعذر تشغيل الصوت. تحقق من اتصال الإنترنت أو إعدادات الصوت.', 'error');
+            });
+        }
+
+        function speakGerman(text, rate = null) {
+            const useRate = rate !== null ? rate : (audioPrefs.rate || 1.0);
+            const hasGermanVoice = availableVoices.some(v => v.lang.toLowerCase().startsWith('de'));
+
+            // If user forced fallback OR no German voice is installed on system
+            // Android may report an empty voice list although its TTS works
+            const noGerman = availableVoices.length > 0 && !hasGermanVoice;
+            if (!('speechSynthesis' in window) || (navigator.onLine && (audioPrefs.mode === 'fallback' || noGerman))) {
+                speakWithFallback(text, useRate);
+                return;
+            }
+
+            try {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'de-DE';
+                utterance.rate = useRate;
+
+                const chosenVoice = availableVoices.find(v => v.voiceURI === audioPrefs.voiceURI)
+                    || availableVoices.find(v => v.lang.toLowerCase().startsWith('de'));
+                if (chosenVoice) utterance.voice = chosenVoice;
+
+                utterance.onerror = (e) => { if (e.error !== 'interrupted' && e.error !== 'canceled') speakWithFallback(text, useRate); };
+                window.speechSynthesis.speak(utterance);
+            } catch (e) {
+                speakWithFallback(text, useRate);
+            }
+        }
+
+        function openAudioModal() {
+            populateVoices();
+            const modal = document.getElementById('audio-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+        function closeAudioModal() {
+            const modal = document.getElementById('audio-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ============================================================
+        // 4. CURRICULUM DATA (A1, A2, B1)
+        // ============================================================
+        const DATA = {
+            levelMeta: {
+                A1: { title: 'المستوى المبتدئ (A1)', desc: 'مبتدئ: الأساسيات اليومية' },
+                A2: { title: 'المستوى الأساسي المتقدم (A2)', desc: 'أساسي: المحادثات اليومية والماضي' },
+                B1: { title: 'المستوى المتوسط (B1)', desc: 'متوسط: التعبير عن الرأي والعمل' }
+            },
+            vocab: {
+                A1: [
+                    { topic: 'التحيات والتعارف', article: '', de: 'Guten Morgen', ar: 'صباح الخير', exDe: 'Guten Morgen! Wie geht es Ihnen?', exAr: 'صباح الخير! كيف حال حضرتك؟' },
+                    { topic: 'الحياة اليومية', article: 'das', de: 'Haus', ar: 'منزل / بيت', exDe: 'Das Haus ist groß und schön.', exAr: 'المنزل كبير وجميل.' },
+                    { topic: 'الحياة اليومية', article: 'der', de: 'Tisch', ar: 'طاولة', exDe: 'Das Buch liegt auf dem Tisch.', exAr: 'الكتاب موضوع على الطاولة.' },
+                    { topic: 'الحياة اليومية', article: 'die', de: 'Küche', ar: 'مطبخ', exDe: 'Wir kochen in der Küche.', exAr: 'نحن نطبخ في المطبخ.' },
+                    { topic: 'الطعام والشراب', article: 'der', de: 'Kaffee', ar: 'قهوة', exDe: 'Ich trinke gern Kaffee.', exAr: 'أحب شرب القهوة.' },
+                    { topic: 'الطعام والشراب', article: 'das', de: 'Wasser', ar: 'ماء', exDe: 'Ein Glas Wasser, bitte.', exAr: 'كوب ماء، من فضلك.' }
+                ],
+                A2: [
+                    { topic: 'السفر والمواصلات', article: 'der', de: 'Bahnhof', ar: 'محطة القطار', exDe: 'Der Zug fährt vom Bahnhof ab.', exAr: 'ينطلق القطار من المحطة.' },
+                    { topic: 'السفر والمواصلات', article: 'die', de: 'Fahrkarte', ar: 'تذكرة سفر', exDe: 'Ich muss eine Fahrkarte kaufen.', exAr: 'يجب علي شراء تذكرة.' },
+                    { topic: 'العمل والدراسة', article: 'der', de: 'Beruf', ar: 'مهنة / وظيفة', exDe: 'Was machen Sie von Beruf?', exAr: 'ما هي مهنتك؟' },
+                    { topic: 'الصحة', article: 'der', de: 'Arzt', ar: 'طبيب', exDe: 'Ich gehe morgen zum Arzt.', exAr: 'سأذهب غداً إلى الطبيب.' },
+                    { topic: 'الصحة', article: 'die', de: 'Apotheke', ar: 'صيدلية', exDe: 'Die Apotheke ist um die Ecke.', exAr: 'الصيدلية حول الزاوية.' }
+                ],
+                B1: [
+                    { topic: 'المجتمع والعمل', article: 'die', de: 'Erfahrung', ar: 'خبرة / تجربة', exDe: 'Er hat viel Erfahrung in diesem Bereich.', exAr: 'لديه خبرة كبيرة في هذا المجال.' },
+                    { topic: 'المجتمع والعمل', article: 'die', de: 'Entscheidung', ar: 'قرار', exDe: 'Das war eine wichtige Entscheidung.', exAr: 'لقد كان ذلك قراراً مهماً.' },
+                    { topic: 'البيئة والمستقبل', article: 'die', de: 'Umwelt', ar: 'البيئة', exDe: 'Wir müssen die Umwelt schützen.', exAr: 'يجب علينا حماية البيئة.' },
+                    { topic: 'المجتمع والعمل', article: 'das', de: 'Gespräch', ar: 'محادثة / حوار', exDe: 'Vielen Dank für das nette Gespräch.', exAr: 'شكراً جزيلاً على المحادثة اللطيفة.' },
+                    { topic: 'المجتمع والعمل', article: 'der', de: 'Erfolg', ar: 'نجاح', exDe: 'Ich wünsche dir viel Erfolg!', exAr: 'أتمنى لك الكثير من النجاح!' }
+                ]
+            },
+            grammar: {
+                A1: {
+                    title: 'أدوات التعريف وحالة الرفع والنصب (Nominativ & Akkusativ)',
+                    explanation: 'في اللغة الألمانية لكل اسم أداة تعريف: <span class="de-text font-bold text-der">der</span> للمذكر، <span class="de-text font-bold text-die">die</span> للمؤنث، و<span class="de-text font-bold text-das">das</span> للمحايد. في حالة المفعول به (Akkusativ)، تتغير أداة المذكر فقط من <span class="de-text font-bold text-der">der</span> إلى <span class="de-text font-bold text-der">den</span> (أو <span class="de-text font-bold">ein</span> إلى <span class="de-text font-bold">einen</span>).',
+                    examples: [
+                        { de: 'Der Mann liest das Buch.', ar: 'الرجل يقرأ الكتاب. (das لا تتغير)' },
+                        { de: 'Ich kaufe einen Tisch.', ar: 'أنا أشتري طاولة. (der أصبحت einen)' }
+                    ],
+                    quiz: [
+                        { q: 'Ich trinke ___ Kaffee. (der Kaffee)', options: ['der', 'den', 'das', 'die'], ans: 'den', explain: 'كلمة Kaffee مذكرة (der) ووقعت مفعولاً به (Akkusativ) لذا تتحول إلى den.' },
+                        { q: '___ Frau kocht in der Küche.', options: ['Der', 'Die', 'Das', 'Den'], ans: 'Die', explain: 'كلمة Frau مؤنثة وتستخدم معها الأداة Die في حالة الفاعل.' }
+                    ]
+                },
+                A2: {
+                    title: 'الماضي التام (Das Perfekt)',
+                    explanation: 'يُستخدم زمن Perfekt للتحدث عن أحداث وقعت في الماضي، خصوصاً في المحادثات اليومية. يتكون من فعل مساعد (<span class="de-text font-bold">haben</span> أو <span class="de-text font-bold">sein</span>) في المركز الثاني، والتصريف الثالث للفعل (Partizip II) في نهاية الجملة.',
+                    examples: [
+                        { de: 'Ich habe gestern Deutsch gelernt.', ar: 'لقد تعلمت الألمانية أمس.' },
+                        { de: 'Wir sind nach Berlin gefahren.', ar: 'لقد سافرنا إلى برلين. (حركة = sein)' }
+                    ],
+                    quiz: [
+                        { q: 'Er ___ gestern ins Kino gegangen.', options: ['hat', 'ist', 'wird', 'war'], ans: 'ist', explain: 'الفعل gehen يدل على حركة وانتقال لذا نستخدم الفعل المساعد sein.' },
+                        { q: 'Wir haben viel Wasser ___.', options: ['trinken', 'trank', 'getrunken', 'trinkt'], ans: 'getrunken', explain: 'التصريف الثالث من الفعل trinken هو getrunken.' }
+                    ]
+                },
+                B1: {
+                    title: 'الجمل الجانبية (Nebensätze: weil, dass, ob)',
+                    explanation: 'الأدوات <span class="de-text font-bold">weil</span> (لأن)، <span class="de-text font-bold">dass</span> (أنَّ)، و<span class="de-text font-bold">ob</span> (إذا ما) تُنشئ جملة جانبية. القاعدة الذهبية هي أن <b>الفعل المصرف ينتقل إلى نهاية الجملة الجانبية تماماً</b> وتُفصل بفاصلة.',
+                    examples: [
+                        { de: 'Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte.', ar: 'أتعلم الألمانية لأنني أرغب في العمل في ألمانيا.' },
+                        { de: 'Er sagt, dass er morgen kommt.', ar: 'هو يقول أنه سيأتي غداً.' }
+                    ],
+                    quiz: [
+                        { q: 'Ich bleibe zu Hause, weil ich krank ___.', options: ['bin', 'ist', 'bist', 'sein'], ans: 'bin', explain: 'مع الضمير ich يأتي الفعل bin في نهاية الجملة الجانبية بعد weil.' },
+                        { q: 'Ich weiß nicht, ___ er heute Zeit hat.', options: ['weil', 'ob', 'denn', 'aber'], ans: 'ob', explain: 'نستخدم ob للتعبير عن التساؤل أو عدم اليقين (إذا ما كان لديه وقت).' }
+                    ]
+                }
+            },
+            listening: {
+                A1: {
+                    title: 'في المقهى (Im Café)',
+                    deScript: 'Guten Tag! Was möchten Sie trinken? Ich möchte einen Kaffee und ein Glas Wasser, bitte. Kommt sofort!',
+                    arScript: 'النادل: طاب يومك! ماذا تود أن تشرب؟ الزبون: أود قهوة وكوب ماء من فضلك. النادل: فوراً!',
+                    q: 'ماذا طلب الزبون في المقهى؟',
+                    options: ['شاي وقطعة كعك', 'قهوة وكوب ماء', 'عصير برتقال وقهوة'],
+                    ans: 'قهوة وكوب ماء'
+                },
+                A2: {
+                    title: 'الخطط لنهاية الأسبوع (Pläne fürs Wochenende)',
+                    deScript: 'Hallo Lisa! Hast du am Samstag Zeit? Ich möchte ins Kino gehen und danach eine Pizza essen. Ruf mich bitte an!',
+                    arScript: 'مرحباً ليزا! هل لديك وقت يوم السبت؟ أود الذهاب إلى السينما وتناول بيتزا بعدها. من فضلك اتصلي بي!',
+                    q: 'ماذا يريد المتحدث أن يفعل بعد السينما؟',
+                    options: ['العودة إلى المنزل', 'الذهاب إلى الحديقة', 'تناول بيتزا'],
+                    ans: 'تناول بيتزا'
+                },
+                B1: {
+                    title: 'مقابلة عمل (Vorstellungsgespräch)',
+                    deScript: 'Warum möchten Sie in unserer Firma arbeiten? Ich finde Ihr Team sehr innovativ. Außerdem habe ich drei Jahre Erfahrung im Marketing.',
+                    arScript: 'لماذا ترغب في العمل في شركتنا؟ أجد فريقكم مبتكراً جداً. بالإضافة إلى ذلك، لدي ثلاث سنوات خبرة في التسويق.',
+                    q: 'كم سنة من الخبرة يمتلك المتقدم في مجال التسويق؟',
+                    options: ['سنة واحدة', 'سنتان', 'ثلاث سنوات'],
+                    ans: 'ثلاث سنوات'
+                }
+            },
+            reading: {
+                A1: {
+                    title: 'تعريف بالنفس (Sich vorstellen)',
+                    paragraphs: [
+                        [
+                            { de: 'Hallo,', ar: 'مرحباً' }, { de: 'ich', ar: 'أنا' }, { de: 'heiße', ar: 'اسمي' }, { de: 'Omar.', ar: 'عمر' },
+                            { de: 'Ich', ar: 'أنا' }, { de: 'komme', ar: 'آتي' }, { de: 'aus', ar: 'من' }, { de: 'Algerien', ar: 'الجزائر' },
+                            { de: 'und', ar: 'و' }, { de: 'wohne', ar: 'أسكن' }, { de: 'jetzt', ar: 'الآن' }, { de: 'in', ar: 'في' }, { de: 'Berlin.', ar: 'برلين' }
+                        ],
+                        [
+                            { de: 'Ich', ar: 'أنا' }, { de: 'lerne', ar: 'أتعلم' }, { de: 'Deutsch,', ar: 'الألمانية' }, { de: 'weil', ar: 'لأن' },
+                            { de: 'ich', ar: 'أنا' }, { de: 'hier', ar: 'هنا' }, { de: 'studieren', ar: 'أدرس' }, { de: 'möchte.', ar: 'أرغب' }
+                        ]
+                    ],
+                    q: 'أين يسكن عمر الآن؟',
+                    options: ['في الجزائر', 'في برلين', 'في ميونخ'],
+                    ans: 'في برلين'
+                },
+                A2: {
+                    title: 'رسالة إلى صديق (Eine E-Mail)',
+                    paragraphs: [
+                        [
+                            { de: 'Lieber', ar: 'عزيزي' }, { de: 'Karim,', ar: 'كريم' }, { de: 'letztes', ar: 'الماضي' }, { de: 'Wochenende', ar: 'نهاية الأسبوع' },
+                            { de: 'habe', ar: 'قد' }, { de: 'ich', ar: 'أنا' }, { de: 'meine', ar: 'ـي (ملكي)' }, { de: 'Familie', ar: 'عائلة' }, { de: 'besucht.', ar: 'زرت' }
+                        ],
+                        [
+                            { de: 'Das', ar: 'الـ' }, { de: 'Wetter', ar: 'الطقس' }, { de: 'war', ar: 'كان' }, { de: 'sehr', ar: 'جداً' }, { de: 'sonnig', ar: 'مشمس' },
+                            { de: 'und', ar: 'و' }, { de: 'wir', ar: 'نحن' }, { de: 'sind', ar: 'فعل مساعد للماضي' }, { de: 'spazieren', ar: 'للتنزه' }, { de: 'gegangen.', ar: 'ذهبنا' }
+                        ]
+                    ],
+                    q: 'كيف كان الطقس في نهاية الأسبوع؟',
+                    options: ['ممطراً وبارداً', 'مشمساً جداً', 'غائماً'],
+                    ans: 'مشمساً جداً'
+                },
+                B1: {
+                    title: 'العمل من المنزل (Homeoffice)',
+                    paragraphs: [
+                        [
+                            { de: 'Immer', ar: 'دائماً' }, { de: 'mehr', ar: 'أكثر' }, { de: 'Menschen', ar: 'أشخاص' }, { de: 'arbeiten', ar: 'يعملون' },
+                            { de: 'heutzutage', ar: 'في هذه الأيام' }, { de: 'von', ar: 'من' }, { de: 'zu', ar: 'إلى/في' }, { de: 'Hause.', ar: 'المنزل' }
+                        ],
+                        [
+                            { de: 'Das', ar: 'هذا' }, { de: 'hat', ar: 'له' }, { de: 'den', ar: 'الـ' }, { de: 'Vorteil,', ar: 'ميزة' },
+                            { de: 'dass', ar: 'أن' }, { de: 'man', ar: 'المرء' }, { de: 'Zeit', ar: 'وقت' }, { de: 'und', ar: 'و' }, { de: 'Geld', ar: 'مال' }, { de: 'spart.', ar: 'يوفر' }
+                        ]
+                    ],
+                    q: 'ما هي ميزة العمل من المنزل حسب النص؟',
+                    options: ['توفير الوقت والمال', 'زيادة الإجازات', 'التعرف على أصدقاء جدد'],
+                    ans: 'توفير الوقت والمال'
+                }
+            },
+            speaking: {
+                A1: [
+                    { de: 'Guten Tag, wie geht es Ihnen?', ar: 'طاب يومك، كيف حال حضرتك؟' },
+                    { de: 'Ich komme aus Algerien.', ar: 'أنا من الجزائر.' },
+                    { de: 'Wie viel kostet das?', ar: 'كم سعر هذا؟' }
+                ],
+                A2: [
+                    { de: 'Können Sie das bitte wiederholen?', ar: 'هل يمكنك تكرار ذلك من فضلك؟' },
+                    { de: 'Ich habe gestern einen Film gesehen.', ar: 'لقد شاهدت فيلماً بالأمس.' },
+                    { de: 'Ich möchte einen Termin vereinbaren.', ar: 'أود تحديد موعد.' }
+                ],
+                B1: [
+                    { de: 'Meiner Meinung nach ist das eine gute Idee.', ar: 'في رأيي هذه فكرة جيدة.' },
+                    { de: 'Ich interessiere mich für deutsche Kultur.', ar: 'أنا مهتم بالثقافة الألمانية.' },
+                    { de: 'Könnten wir das Treffen auf morgen verschieben?', ar: 'هل يمكننا تأجيل الاجتماع إلى الغد؟' }
+                ]
+            },
+            writing: {
+                A1: {
+                    title: 'عرّف بنفسك (Stell dich vor)',
+                    prompt: 'اكتب فقرة قصيرة (3 إلى 5 جمل) تعرف فيها بنفسك: اسمك، من أين أنت، أين تسكن، ولماذا تتعلم الألمانية.',
+                    phrases: ['Ich heiße ...', 'Ich komme aus ...', 'Ich wohne in ...', 'Ich lerne Deutsch, weil ...'],
+                    keywords: ['ich', 'heiße', 'komme', 'wohne']
+                },
+                A2: {
+                    title: 'دعوة لصديق (Einladung)',
+                    prompt: 'اكتب رسالة بريد إلكتروني قصيرة تدعو فيها صديقك لتناول العشاء أو الذهاب إلى السينما في نهاية الأسبوع.',
+                    phrases: ['Lieber / Liebe ...', 'Hast du am Wochenende Zeit?', 'Wir könnten ...', 'Viele Grüße'],
+                    keywords: ['liebe', 'zeit', 'wochenende', 'grüße']
+                },
+                B1: {
+                    title: 'التعبير عن الرأي (Meinung äußern)',
+                    prompt: 'اكتب رأيك حول موضوع "العمل من المنزل (Homeoffice)". اذكر ميزة واحدة على الأقل وتحدياً واحداً.',
+                    phrases: ['Meiner Meinung nach ...', 'Ein großer Vorteil ist, dass ...', 'Andererseits ...', 'Zusammenfassend ...'],
+                    keywords: ['meinung', 'vorteil', 'dass', 'weil']
+                }
+            }
+        };
+
+        // ============================================================
+        // 5. STATE MANAGEMENT & UI HELPERS
+        // ============================================================
+        let state = {
+            xp: 0, streak: 0, level: 'A1', view: 'dashboard',
+            done: {}, lastDay: '',
+            vocabIndex: 0, speakingIndex: 0
+        };
+
+        function loadState() {
+            const saved = localStorage.getItem('deutsch_app_state');
+            if (saved) {
+                try { state = { ...state, ...JSON.parse(saved) }; } catch (e) {}
+            }
+            if (!state.done) state.done = {};
+            if (state.lastDay !== dayKey() && state.lastDay !== dayKey(-1)) state.streak = 0;
+            updateHeader();
+            updateLevelButtons();
+        }
+
+        function saveState() {
+            localStorage.setItem('deutsch_app_state', JSON.stringify(state));
+            updateHeader();
+        }
+
+        function dayKey(offset = 0) {
+            const d = new Date();
+            d.setDate(d.getDate() + offset);
+            return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+        }
+
+        function touchStreak() {
+            if (state.lastDay === dayKey()) return;
+            state.streak = state.lastDay === dayKey(-1) ? state.streak + 1 : 1;
+            state.lastDay = dayKey();
+        }
+
+        function skillTotal(level, skill) {
+            if (skill === 'vocab' || skill === 'speaking') return DATA[skill][level].length;
+            if (skill === 'grammar') return LESSONS.grammar[level].reduce((n, g) => n + g.quiz.length, 0);
+            return LESSONS[skill][level].length;
+        }
+
+        function progressOf(skill) {
+            const done = Object.keys(state.done).filter(k => k.startsWith(`${state.level}:${skill}:`)).length;
+            return Math.min(100, Math.round(done / skillTotal(state.level, skill) * 100));
+        }
+
+        // XP is granted once per exercise
+        function addXP(amount, skillKey, itemId = 0) {
+            const key = `${state.level}:${skillKey}:${LESSONS[skillKey] ? lessonIndex(skillKey) + '.' : ''}${itemId}`;
+            playSFX('correct');
+            touchStreak();
+            if (!state.done[key]) {
+                state.done[key] = true;
+                state.xp += amount;
+                state.daily = state.daily || {};
+                state.daily[dayKey()] = (state.daily[dayKey()] || 0) + amount;
+                showToast(`أحسنت! +${amount} XP`, 'success');
+            } else {
+                showToast('مراجعة ممتازة!', 'success');
+            }
+            saveState();
+        }
+
+        function updateHeader() {
+            document.getElementById('header-xp').textContent = state.xp;
+            document.getElementById('header-streak').textContent = state.streak;
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            document.getElementById('toast-msg').textContent = msg;
+            if (type === 'error') {
+                icon.setAttribute('data-lucide', 'alert-circle');
+                icon.className = 'w-4 h-4 text-rose-400';
+            } else if (type === 'info') {
+                icon.setAttribute('data-lucide', 'info');
+                icon.className = 'w-4 h-4 text-sky-400';
+            } else {
+                icon.setAttribute('data-lucide', 'check-circle');
+                icon.className = 'w-4 h-4 text-emerald-400 dark:text-emerald-600';
+            }
+            lucide.createIcons();
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toast.timer);
+            toast.timer = setTimeout(() => toast.classList.add('translate-y-20', 'opacity-0'), 2800);
+        }
+
+        function setLevel(lvl) {
+            state.level = lvl;
+            state.vocabIndex = 0;
+            state.speakingIndex = 0;
+            game = { type: '', built: [] };
+            saveState();
+            updateLevelButtons();
+            render();
+        }
+
+        function updateLevelButtons() {
+            ['A1', 'A2', 'B1'].forEach(l => {
+                const btn = document.getElementById(`lvl-btn-${l}`);
+                if (!btn) return;
+                btn.className = l === state.level
+                    ? 'py-1.5 rounded-lg text-xs font-bold transition-all bg-white dark:bg-slate-700 shadow-sm text-brand-600 dark:text-brand-400'
+                    : 'py-1.5 rounded-lg text-xs font-bold transition-all text-slate-500 hover:text-slate-700 dark:hover:text-slate-300';
+            });
+            document.getElementById('current-level-desc').textContent = DATA.levelMeta[state.level].desc;
+        }
+
+        function switchView(view, fromHistory = false) {
+            if (!fromHistory && view !== state.view) history.pushState({ view }, '');
+            document.querySelector('main').scrollTop = 0;
+            state.view = view;
+            ['practice', 'dictionary', 'dashboard', 'vocab', 'grammar', 'listening', 'reading', 'speaking', 'writing'].forEach(v => {
+                const el = document.getElementById(`nav-${v}`);
+                if (!el) return;
+                if (v === view) {
+                    el.classList.add('bg-brand-50', 'dark:bg-brand-900/30', 'text-brand-700', 'dark:text-brand-300');
+                    el.classList.remove('text-slate-600', 'dark:text-slate-300');
+                } else {
+                    el.classList.remove('bg-brand-50', 'dark:bg-brand-900/30', 'text-brand-700', 'dark:text-brand-300');
+                    el.classList.add('text-slate-600', 'dark:text-slate-300');
+                }
+            });
+            document.getElementById('sidebar').classList.add('translate-x-full');
+            document.getElementById('sidebar-overlay').classList.add('hidden');
+            render();
+        }
+
+        window.addEventListener('popstate', e => switchView((e.state && e.state.view) || 'dashboard', true));
+
+        // Theme & Sidebar Events
+        const themeToggle = document.getElementById('theme-toggle');
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+        themeToggle.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        });
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.remove('translate-x-full');
+            document.getElementById('sidebar-overlay').classList.remove('hidden');
+        });
+        const closeSidebar = () => {
+            document.getElementById('sidebar').classList.add('translate-x-full');
+            document.getElementById('sidebar-overlay').classList.add('hidden');
+        };
+        document.getElementById('close-sidebar-btn').addEventListener('click', closeSidebar);
+        document.getElementById('sidebar-overlay').addEventListener('click', closeSidebar);
+
+        // ============================================================
+        // 6. VIEW RENDERERS
+        // ============================================================
+        function render() {
+            const container = document.getElementById('content-area');
+            Object.keys(LESSONS).forEach(k => DATA[k][state.level] = LESSONS[k][state.level][lessonIndex(k)]);
+            switch (state.view) {
+                case 'practice': container.innerHTML = renderPractice(); break;
+                case 'dictionary': container.innerHTML = renderDictionary(); break;
+                case 'dashboard': container.innerHTML = renderDashboard(); break;
+                case 'vocab': container.innerHTML = renderVocab(); break;
+                case 'grammar': container.innerHTML = renderGrammar(); break;
+                case 'listening': container.innerHTML = renderListening(); break;
+                case 'reading': container.innerHTML = renderReading(); break;
+                case 'speaking': container.innerHTML = renderSpeaking(); break;
+                case 'writing':
+                    container.innerHTML = renderWriting();
+                    document.getElementById('writing-area').value = localStorage.getItem('draft_' + state.level + lessonIndex('writing')) || '';
+                    updateWordCount();
+                    break;
+            }
+            if (LESSONS[state.view]) container.insertAdjacentHTML('afterbegin', lessonBar(state.view));
+            lucide.createIcons();
+        }
+
+        function renderDashboard() {
+            const skills = [
+                { key: 'vocab', name: 'المفردات', de: 'Wortschatz', icon: 'layers', color: 'emerald' },
+                { key: 'grammar', name: 'القواعد', de: 'Grammatik', icon: 'book-open', color: 'indigo' },
+                { key: 'listening', name: 'الاستماع', de: 'Hören', icon: 'headphones', color: 'amber' },
+                { key: 'reading', name: 'القراءة', de: 'Lesen', icon: 'file-text', color: 'sky' },
+                { key: 'speaking', name: 'التحدث', de: 'Sprechen', icon: 'mic', color: 'rose' },
+                { key: 'writing', name: 'الكتابة', de: 'Schreiben', icon: 'pen-tool', color: 'purple' }
+            ];
+            const totalAvg = Math.round(skills.reduce((a, s) => a + progressOf(s.key), 0) / skills.length);
+
+            return `
+                <div class="space-y-6">
+                    <div class="bg-gradient-to-l from-brand-600 to-indigo-700 rounded-3xl p-6 sm:p-8 text-white shadow-lg flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+                        <div>
+                            <span class="inline-block px-3 py-1 bg-white/20 rounded-full text-xs font-bold mb-3 backdrop-blur-sm">المستوى الحالي: ${state.level}</span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold mb-2">أهلاً بك في مسار الألمانية!</h2>
+                            <p class="text-brand-100 text-sm sm:text-base max-w-xl">تم تفعيل <b>المحرك الصوتي الذكي</b> لضمان عمل النطق على جميع الأجهزة. اضغط على <b>"إعدادات الصوت"</b> بالأعلى في أي وقت لاختيار صوتك المفضل.</p>
+                        </div>
+                        <div class="bg-white/15 backdrop-blur-md rounded-2xl p-4 text-center min-w-[130px] border border-white/20">
+                            <div class="text-3xl font-extrabold">${totalAvg}%</div>
+                            <div class="text-xs text-brand-100 mt-1">التقدم العام</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 font-bold">
+                        🎯 هدف اليوم: ${(state.daily || {})[dayKey()] || 0} / 50 XP
+                        <progress class="w-full" max="50" value="${(state.daily || {})[dayKey()] || 0}"></progress>
+                    </div>
+                    <button onclick="switchView('practice')" class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-bold">ابدأ التمارين الذكية</button>
+
+                    <div>
+                        <h3 class="text-lg font-bold mb-4 flex items-center gap-2">
+                            <i data-lucide="compass" class="w-5 h-5 text-brand-500"></i>
+                            اختر مهارة للبدء
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            ${skills.map(s => `
+                                <div onclick="switchView('${s.key}')" class="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 hover:border-${s.color}-400 hover:shadow-md transition-all cursor-pointer group">
+                                    <div class="flex items-center justify-between mb-4">
+                                        <div class="w-11 h-11 rounded-xl bg-${s.color}-50 dark:bg-${s.color}-900/30 text-${s.color}-600 dark:text-${s.color}-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                            <i data-lucide="${s.icon}" class="w-6 h-6"></i>
+                                        </div>
+                                        <span class="de-text text-xs font-bold text-slate-400">${s.de}</span>
+                                    </div>
+                                    <h4 class="font-bold text-lg mb-2">${s.name}</h4>
+                                    <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+                                        <div class="bg-${s.color}-500 h-full rounded-full transition-all duration-500" style="width: ${progressOf(s.key)}%"></div>
+                                    </div>
+                                    <div class="flex justify-between text-xs text-slate-500 dark:text-slate-400 mt-2">
+                                        <span>التقدم</span>
+                                        <span class="font-bold">${progressOf(s.key)}%</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function getArticleColor(article) {
+            if (article === 'der') return 'text-der';
+            if (article === 'die') return 'text-die';
+            if (article === 'das') return 'text-das';
+            return 'text-slate-800 dark:text-white';
+        }
+
+        function renderVocab() {
+            const list = DATA.vocab[state.level];
+            const card = list[state.vocabIndex];
+            const fullGerman = card.article ? `${card.article} ${card.de}` : card.de;
+            const artColor = getArticleColor(card.article);
+
+            return `
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-2xl font-bold">المفردات (<span class="de-text">Wortschatz</span>)</h2>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">اضغط على البطاقة لقلبها — المستوى ${state.level}</p>
+                        </div>
+                        <span class="bg-slate-200 dark:bg-slate-800 px-3 py-1 rounded-full text-sm font-bold">${state.vocabIndex + 1} / ${list.length}</span>
+                    </div>
+
+                    <div class="perspective-1000 w-full max-w-lg mx-auto h-80 cursor-pointer" onclick="document.getElementById('flashcard-inner').classList.toggle('rotate-y-180')">
+                        <div id="flashcard-inner" class="relative w-full h-full transform-style-3d">
+                            <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 rounded-3xl border-2 border-slate-200 dark:border-slate-700 shadow-lg flex flex-col items-center justify-center p-6 text-center">
+                                <span class="text-xs font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-full mb-4">${card.topic}</span>
+                                <div class="de-text text-3xl sm:text-4xl font-extrabold mb-6">
+                                    ${card.article ? `<span class="${artColor}">${card.article}</span> ` : ''}<span>${card.de}</span>
+                                </div>
+                                <div class="flex items-center gap-3" onclick="event.stopPropagation()">
+                                    <button onclick="speakGerman('${fullGerman}')" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-50 dark:bg-brand-900/30 text-brand-700 dark:text-brand-300 font-semibold text-sm hover:bg-brand-100 transition">
+                                        <i data-lucide="volume-2" class="w-4 h-4"></i> نطق عادي
+                                    </button>
+                                    <button onclick="speakGerman('${fullGerman}', 0.6)" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-sm hover:bg-slate-200 transition">
+                                        <i data-lucide="turtle" class="w-4 h-4"></i> بطيء (0.6x)
+                                    </button>
+                                </div>
+                                <p class="text-xs text-slate-400 mt-6">انقر لقلب البطاقة</p>
+                            </div>
+                            <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-3xl border-2 border-slate-700 shadow-lg flex flex-col items-center justify-center p-6 text-center">
+                                <h3 class="text-3xl font-extrabold text-amber-400 mb-4">${card.ar}</h3>
+                                <div class="bg-white/10 rounded-2xl p-4 w-full ${card.exDe ? '' : 'hidden'}">
+                                    <p class="de-text text-sm font-medium mb-1">${card.exDe}</p>
+                                    <p class="text-xs text-slate-300">${card.exAr}</p>
+                                </div>
+                                <div class="${card.exDe ? 'flex' : 'hidden'} items-center gap-2 mt-4" onclick="event.stopPropagation()">
+                                    <button onclick="speakGerman('${card.exDe}')" class="flex items-center gap-2 px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition">
+                                        <i data-lucide="volume-2" class="w-4 h-4"></i> نطق المثال
+                                    </button>
+                                    <button onclick="speakGerman('${card.exDe}', 0.6)" class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold transition">
+                                        <i data-lucide="turtle" class="w-4 h-4"></i> بطيء
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center justify-center gap-4">
+                        <button onclick="state.vocabIndex = (state.vocabIndex - 1 + ${list.length}) % ${list.length}; render();" class="px-5 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-bold hover:bg-slate-50 transition flex items-center gap-2">
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i> السابق
+                        </button>
+                        <button onclick="addXP(10, 'vocab', state.vocabIndex); state.vocabIndex = (state.vocabIndex + 1) % ${list.length}; render();" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md transition flex items-center gap-2">
+                            حفظتها! التالي <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderGrammar() {
+            const g = DATA.grammar[state.level];
+            return `
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold">القواعد (<span class="de-text">Grammatik</span>)</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">شرح مبسط وتدريب فوري مع نطق الأمثلة — المستوى ${state.level}</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <h3 class="text-xl font-bold text-indigo-600 dark:text-indigo-400 mb-3">${g.title}</h3>
+                        <p class="leading-relaxed text-slate-700 dark:text-slate-300 mb-5">${g.explanation}</p>
+                        <div class="space-y-2.5">
+                            ${g.examples.map(ex => `
+                                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-slate-100 dark:border-slate-700">
+                                    <div>
+                                        <div class="de-text font-semibold text-slate-900 dark:text-white">${ex.de}</div>
+                                        <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${ex.ar}</div>
+                                    </div>
+                                    <div class="flex items-center gap-1.5 self-end sm:self-center">
+                                        <button onclick="speakGerman('${ex.de}')" class="p-2 rounded-lg bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 hover:bg-indigo-100" title="نطق عادي">
+                                            <i data-lucide="volume-2" class="w-4 h-4"></i>
+                                        </button>
+                                        <button onclick="speakGerman('${ex.de}', 0.6)" class="p-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-300" title="نطق بطيء">
+                                            <i data-lucide="turtle" class="w-4 h-4"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+                        <h3 class="font-bold text-lg flex items-center gap-2"><i data-lucide="check-square" class="w-5 h-5 text-emerald-500"></i> اختبر فهمك</h3>
+                        ${g.quiz.map((item, idx) => `
+                            <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
+                                <p class="de-text font-bold text-base mb-3">${idx + 1}. ${item.q}</p>
+                                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                    ${item.options.map(opt => `
+                                        <button onclick="checkGrammar(this, '${opt}', '${item.ans}', '${item.explain}', ${idx})" class="de-text py-2 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 font-semibold hover:border-indigo-500 transition">
+                                            ${opt}
+                                        </button>
+                                    `).join('')}
+                                </div>
+                                <div id="g-feedback-${idx}" class="hidden mt-3 text-sm p-3 rounded-xl font-medium"></div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function checkGrammar(btn, selected, correct, explain, idx) {
+            const fb = document.getElementById(`g-feedback-${idx}`);
+            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'bg-rose-50', 'text-rose-700', 'dark:bg-emerald-900/30', 'dark:text-emerald-300', 'dark:bg-rose-900/30', 'dark:text-rose-300');
+            if (selected === correct) {
+                fb.classList.add('bg-emerald-50', 'text-emerald-700', 'dark:bg-emerald-900/30', 'dark:text-emerald-300');
+                fb.innerHTML = `✅ إجابة صحيحة! ${explain}`;
+                addXP(15, 'grammar', idx);
+            } else {
+                playSFX('wrong');
+                fb.classList.add('bg-rose-50', 'text-rose-700', 'dark:bg-rose-900/30', 'dark:text-rose-300');
+                fb.innerHTML = `❌ حاول مجدداً. الإجابة الصحيحة هي <b>${correct}</b>. ${explain}`;
+            }
+        }
+
+        function renderListening() {
+            const l = DATA.listening[state.level];
+            return `
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold">الاستماع (<span class="de-text">Hören</span>)</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">استمع إلى الحوار ثم أجب عن السؤال — المستوى ${state.level}</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm text-center">
+                        <div class="w-16 h-16 rounded-2xl bg-amber-100 dark:bg-amber-900/30 text-amber-600 dark:text-amber-400 flex items-center justify-center mx-auto mb-4">
+                            <i data-lucide="headphones" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-xl font-bold mb-6">${l.title}</h3>
+                        <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
+                            <button onclick="speakGerman(\`${l.deScript}\`)" class="flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold shadow-md transition">
+                                <i data-lucide="play" class="w-5 h-5"></i> تشغيل (سرعة عادية)
+                            </button>
+                            <button onclick="speakGerman(\`${l.deScript}\`, 0.6)" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 font-bold transition">
+                                <i data-lucide="turtle" class="w-5 h-5"></i> تشغيل بطيء (0.6x)
+                            </button>
+                        </div>
+
+                        <button onclick="document.getElementById('listen-transcript').classList.toggle('hidden')" class="text-sm font-semibold text-brand-600 dark:text-brand-400 hover:underline">
+                            إظهار / إخفاء النص المكتوب والترجمة
+                        </button>
+                        <div id="listen-transcript" class="hidden mt-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 text-right border border-slate-200 dark:border-slate-700 space-y-2">
+                            <p class="de-text font-medium text-slate-800 dark:text-slate-200">${l.deScript}</p>
+                            <p class="text-sm text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-700 pt-2">${l.arScript}</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <p class="font-bold text-lg mb-4">${l.q}</p>
+                        <div class="space-y-2.5">
+                            ${l.options.map(opt => `
+                                <button onclick="checkSimpleQuiz(this, '${opt}', '${l.ans}', 'listening-fb', 'listening')" class="w-full text-right p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-amber-500 hover:bg-amber-50 dark:hover:bg-amber-900/20 font-semibold transition">
+                                    ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div id="listening-fb" class="hidden mt-4 p-3 rounded-xl font-bold text-sm"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderReading() {
+            const r = DATA.reading[state.level];
+            const fullText = r.paragraphs.map(p => p.map(w => w.de).join(' ')).join(' ');
+            return `
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold">القراءة (<span class="de-text">Lesen</span>)</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">اضغط على أي كلمة ألمانية لإظهار ترجمتها الفورية ونطقها — المستوى ${state.level}</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                            <h3 class="text-xl font-bold text-sky-600 dark:text-sky-400">${r.title}</h3>
+                            <div class="flex items-center gap-2">
+                                <button onclick="speakGerman(\`${fullText}\`)" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-50 dark:bg-sky-900/30 text-sky-700 dark:text-sky-300 font-semibold text-xs hover:bg-sky-100 transition">
+                                    <i data-lucide="volume-2" class="w-4 h-4"></i> قراءة النص
+                                </button>
+                                <button onclick="speakGerman(\`${fullText}\`, 0.6)" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold text-xs hover:bg-slate-200 transition">
+                                    <i data-lucide="turtle" class="w-4 h-4"></i> بطيء
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="de-text text-xl leading-loose space-y-4 text-slate-800 dark:text-slate-100 bg-slate-50 dark:bg-slate-800/50 p-5 rounded-2xl border border-slate-200 dark:border-slate-700">
+                            ${r.paragraphs.map(p => `
+                                <p>${p.map(w => `<span class="vocab-word px-0.5" onclick="showTranslation('${w.de}', '${w.ar}')">${w.de}</span>`).join(' ')}</p>
+                            `).join('')}
+                        </div>
+
+                        <div id="word-tooltip-box" class="mt-4 p-3 rounded-xl bg-sky-50 dark:bg-sky-900/30 text-sky-800 dark:text-sky-200 text-sm font-bold flex items-center justify-between">
+                            <span>💡 اضغط على أي كلمة فوق لترجمتها وسماع نطقها هنا</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm">
+                        <p class="font-bold text-lg mb-4">${r.q}</p>
+                        <div class="space-y-2.5">
+                            ${r.options.map(opt => `
+                                <button onclick="checkSimpleQuiz(this, '${opt}', '${r.ans}', 'reading-fb', 'reading')" class="w-full text-right p-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-sky-500 hover:bg-sky-50 dark:hover:bg-sky-900/20 font-semibold transition">
+                                    ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                        <div id="reading-fb" class="hidden mt-4 p-3 rounded-xl font-bold text-sm"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function showTranslation(de, ar) {
+            speakGerman(de);
+            document.getElementById('word-tooltip-box').innerHTML = `
+                <span class="de-text font-extrabold text-base">${de}</span>
+                <span>=</span>
+                <span class="text-base">${ar}</span>
+                <div class="flex gap-1.5">
+                    <button onclick="speakGerman('${de}')" class="p-1.5 rounded-lg bg-white dark:bg-slate-800 shadow-sm" title="نطق"><i data-lucide="volume-2" class="w-4 h-4"></i></button>
+                    <button onclick="speakGerman('${de}', 0.6)" class="p-1.5 rounded-lg bg-white dark:bg-slate-800 shadow-sm" title="بطيء"><i data-lucide="turtle" class="w-4 h-4"></i></button>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        function checkSimpleQuiz(btn, selected, correct, fbId, skillKey) {
+            const fb = document.getElementById(fbId);
+            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'bg-rose-50', 'text-rose-700');
+            if (selected === correct) {
+                fb.classList.add('bg-emerald-50', 'text-emerald-700');
+                fb.textContent = '✅ إجابة صحيحة! عمل رائع.';
+                addXP(15, skillKey);
+            } else {
+                playSFX('wrong');
+                fb.classList.add('bg-rose-50', 'text-rose-700');
+                fb.textContent = `❌ ليست الإجابة الصحيحة، حاول مرة أخرى.`;
+            }
+        }
+
+        function renderSpeaking() {
+            const list = DATA.speaking[state.level];
+            const item = list[state.speakingIndex];
+            return `
+                <div class="space-y-6">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-2xl font-bold">التحدث (<span class="de-text">Sprechen</span>)</h2>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">استمع للجملة ثم انطقها عبر الميكروفون — المستوى ${state.level}</p>
+                        </div>
+                        <span class="bg-slate-200 dark:bg-slate-800 px-3 py-1 rounded-full text-sm font-bold">${state.speakingIndex + 1} / ${list.length}</span>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-200 dark:border-slate-800 shadow-sm text-center">
+                        <p class="de-text text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mb-3">${item.de}</p>
+                        <p class="text-slate-500 dark:text-slate-400 font-medium mb-8">${item.ar}</p>
+
+                        <div class="flex flex-wrap items-center justify-center gap-3 mb-6">
+                            <button onclick="speakGerman('${item.de}')" class="flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold hover:bg-slate-200 transition">
+                                <i data-lucide="volume-2" class="w-5 h-5"></i> استمع
+                            </button>
+                            <button onclick="speakGerman('${item.de}', 0.6)" class="flex items-center gap-2 px-4 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold hover:bg-slate-200 transition">
+                                <i data-lucide="turtle" class="w-5 h-5"></i> بطيء
+                            </button>
+                            <button id="mic-btn" onclick="startSpeechRecognition('${item.de}')" class="flex items-center gap-2 px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold shadow-md transition">
+                                <i data-lucide="mic" class="w-5 h-5"></i> ابدأ التحدث
+                            </button>
+                        </div>
+
+                        <div id="speech-result" class="hidden mt-4 p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 text-sm"></div>
+                    </div>
+
+                    <div class="flex justify-center">
+                        <button onclick="state.speakingIndex = (state.speakingIndex + 1) % ${list.length}; render();" class="px-6 py-2.5 rounded-xl bg-slate-800 dark:bg-slate-700 text-white font-bold hover:bg-slate-700 transition flex items-center gap-2">
+                            الجملة التالية <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function startSpeechRecognition(targetText) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            const resBox = document.getElementById('speech-result');
+            resBox.classList.remove('hidden');
+
+            if (!SpeechRecognition) {
+                resBox.innerHTML = '⚠️ متصفحك الحالي لا يدعم ميزة التعرف على الصوت (يُفضل استخدام Chrome أو Edge).';
+                return;
+            }
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'de-DE';
+            recognition.interimResults = false;
+            resBox.innerHTML = '🎙️ جاري الاستماع... تحدث الآن بالألمانية.';
+            
+            recognition.onresult = (event) => {
+                const spoken = event.results[0][0].transcript;
+                const words = t => t.toLowerCase().replace(/[.,!?]/g, '').split(/\s+/).filter(Boolean);
+                const target = words(targetText);
+                const heard = words(spoken);
+                const score = Math.round(target.filter(w => heard.includes(w)).length / target.length * 100);
+                const match = score >= 70;
+
+                resBox.innerHTML = `
+                    <p class="mb-2">ما سمعته: <span class="de-text font-bold text-base">"${spoken}"</span></p>
+                    <p class="font-bold ${match ? 'text-emerald-600' : 'text-amber-600'}">
+                        ${match ? `✅ نطق جيد! (${score}%)` : `🔄 تعرفنا على ${score}% من الكلمات. استمع وأعد المحاولة.`}
+                    </p>
+                `;
+                if (match) addXP(20, 'speaking', state.speakingIndex);
+                else playSFX('wrong');
+            };
+            recognition.onerror = () => {
+                resBox.innerHTML = navigator.onLine ? '⚠️ لم نتمكن من سماعك، تحقق من إذن الميكروفون وحاول مجدداً.' : '⚠️ التعرف على الصوت يحتاج إلى الإنترنت.';
+            };
+            recognition.start();
+        }
+
+        function renderWriting() {
+            const w = DATA.writing[state.level];
+            return `
+                <div class="space-y-6">
+                    <div>
+                        <h2 class="text-2xl font-bold">الكتابة (<span class="de-text">Schreiben</span>)</h2>
+                        <p class="text-sm text-slate-500 dark:text-slate-400">تدرب على الكتابة باستخدام العبارات المساعدة — المستوى ${state.level}</p>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
+                        <div>
+                            <h3 class="text-xl font-bold text-purple-600 dark:text-purple-400 mb-2">${w.title}</h3>
+                            <p class="text-slate-600 dark:text-slate-300 text-sm">${w.prompt}</p>
+                        </div>
+
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 mb-2">عبارات مساعدة (Redemittel) — انقر للإضافة:</p>
+                            <div class="flex flex-wrap gap-2">
+                                ${w.phrases.map(p => `
+                                    <button onclick="insertPhrase('${p}')" class="de-text text-xs font-semibold px-3 py-1.5 rounded-lg bg-purple-50 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300 hover:bg-purple-100 transition">
+                                        + ${p}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <textarea id="writing-area" oninput="updateWordCount(); localStorage.setItem('draft_' + state.level + lessonIndex('writing'), this.value)" rows="5" dir="ltr" placeholder="Schreib hier auf Deutsch..." class="de-text w-full p-4 rounded-2xl border border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:ring-2 focus:ring-purple-500 outline-none transition"></textarea>
+
+                        <div class="flex items-center justify-between text-sm">
+                            <span id="word-count" class="text-slate-500 font-semibold">عدد الكلمات: 0</span>
+                            <button onclick="checkWriting(${JSON.stringify(w.keywords).replace(/"/g, '&quot;')})" class="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold shadow-md transition">
+                                تقييم النص
+                            </button>
+                        </div>
+                        <div id="writing-fb" class="hidden p-4 rounded-2xl text-sm font-medium"></div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function insertPhrase(phrase) {
+            const area = document.getElementById('writing-area');
+            area.value += (area.value ? ' ' : '') + phrase.replace('...', '');
+            area.focus();
+            localStorage.setItem('draft_' + state.level + lessonIndex('writing'), area.value);
+            updateWordCount();
+        }
+
+        function updateWordCount() {
+            const text = document.getElementById('writing-area').value.trim();
+            const count = text ? text.split(/\s+/).length : 0;
+            document.getElementById('word-count').textContent = `عدد الكلمات: ${count}`;
+        }
+
+        function checkWriting(keywords) {
+            const text = document.getElementById('writing-area').value.toLowerCase();
+            const fb = document.getElementById('writing-fb');
+            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-700', 'bg-amber-50', 'text-amber-700');
+
+            if (text.trim().split(/\s+/).length < 8) {
+                playSFX('wrong');
+                fb.classList.add('bg-amber-50', 'text-amber-700');
+                fb.textContent = '⚠️ النص قصير جداً، اكتب 8 كلمات على الأقل.';
+                return;
+            }
+            const found = keywords.filter(k => text.includes(k));
+            if (found.length < 2) {
+                fb.classList.add('bg-amber-50', 'text-amber-700');
+                fb.textContent = '⚠️ استعمل العبارات المساعدة: نحتاج كلمتين مفتاحيتين على الأقل.';
+                return;
+            }
+            fb.classList.add('bg-emerald-50', 'text-emerald-700');
+            fb.innerHTML = `✅ رائع! لقد استخدمت <b>${found.length} من ${keywords.length}</b> من الكلمات المفتاحية الأساسية لهذا المستوى. استمر في التدريب!`;
+            addXP(20, 'writing');
+        }
+
+        // ============================================================
+        // 7. INITIALIZE APPLICATION
+        // ============================================================
+        window.onload = () => {
+            loadState();
+            state.view = 'dashboard';
+            loadAudioPrefs();
+            populateVoices();
+            setTimeout(populateVoices, 500); // Retry once browser loads voices
+            render();
+        };
+    </script>
+    <script src="extra.js"></script>
+</body>
+</html>
